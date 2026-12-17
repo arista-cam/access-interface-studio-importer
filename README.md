@@ -1,6 +1,11 @@
-# Arista CloudVision Bulk Interface Importer
+# Arista CloudVision Bulk Importer
 
-This project provides a pair of Python automation scripts designed to bulk-provision campus access interfaces in Arista CloudVision using the **Campus Access Interfaces** Studio.
+Two standalone scripts for bulk-provisioning in Arista CloudVision Studios:
+
+1. **`vlan_import.py`** — Imports VLANs from CSV into the AVD Campus Topology studio
+2. **`access_int_vlan_check.py`** — Imports access interfaces from CSV into the Campus Access Interfaces studio
+
+Run the VLAN import first, then the interface import.
 
 ---
 
@@ -17,9 +22,38 @@ Clone the repo and install the dependencies:
 ```bash
 pip install -r requirements.txt
 ```
-### 📊 CSV Structure
 
-The script expects a `.csv` file located in a folder named `/CSV`. The file must follow this header format:
+---
+
+## 1. VLAN Import (`vlan_import.py`)
+
+Reads a CSV of VLAN IDs and Names, then writes them to the AVD Campus Topology studio. Each VLAN is assigned to **all Access-Pods** under the selected Campus-Pod(s).
+
+### VLAN CSV Structure
+
+| VLAN ID | VLAN Name  |
+| :------ | :--------- |
+| 10      | Data       |
+| 20      | Voice      |
+| 100     | Guest-WiFi |
+
+Column names are detected automatically (looks for columns containing "vlan"/"id" and "name").
+
+### Usage
+
+1. Place your VLAN CSV into the `/CSV` directory.
+2. Update `CV_ADDR` and `CV_TOKEN` in the script.
+3. Run: `python vlan_import.py`
+4. Select the VLAN CSV file, choose target Campus-Pod(s), confirm.
+5. Review and submit the workspace in CloudVision.
+
+---
+
+## 2. Interface Import (`access_int_vlan_check.py`)
+
+Reads a CSV of port mappings and writes access interface configuration to the Campus Access Interfaces studio.
+
+### Interface CSV Structure
 
 | New_Switch | Port | Mode | Port Profile | Access | Voice | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -27,15 +61,14 @@ The script expects a `.csv` file located in a folder named `/CSV`. The file must
 | Leaf-01 | 2 | Access | A10-V20 | 10 | 20 | Phone + PC |
 | Leaf-02 | 48 | Trunk | UPLINK | 1 | | Core Link |
 
----
+### Usage
 
-### 📖 Usage
-
-1.  Place your interface mapping CSVs into the `/CSV` directory.
-2.  Open the script and update the `CV_ADDR` and `CV_TOKEN` variables.
-3.  Run the script: `acces_int_vlan_check.py`
-4.  Select the desired CSV file from the interactive menu.
-5.  Follow the link provided at the end to view your generated **CloudVision Workspace**.
+1. **Run `vlan_import.py` first** to ensure all required VLANs exist.
+2. Place your interface mapping CSV into the `/CSV` directory.
+3. Update `CV_ADDR` and `CV_TOKEN` in the script.
+4. Run: `python access_int_vlan_check.py`
+5. Select the interface CSV file from the interactive menu.
+6. Follow the link provided at the end to view your generated **CloudVision Workspace**.
 
 ---
 
